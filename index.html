@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#853a2c"><meta name="cx-game-version" content="V101-AR">
+<html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#853a2c"><meta name="cx-game-version" content="V104-AR">
 <title>城西尋影｜街區歷史集章</title>
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="anonymous">
 <style>
@@ -643,16 +643,31 @@ body.intro-open{overflow:hidden}
 .gift-status-row .menu-copy b{font-size:13px}.gift-status-row .menu-copy small{font-size:13px}
 #giftStatusRow[data-stock="available"] #giftStatusText{color:#526b46;font-weight:650}#giftStatusRow[data-stock="soldout"] #giftStatusText{color:#943e32;font-weight:650}#dialog[data-kind="gift"] #dialogCancel{display:none}#dialog[data-kind="gift"] #dialogConfirm{width:100%}#dialog[data-kind="gift"] .dialog-actions{display:flex} 
 
+/* V104-AR: independent first-entry gift instructions, scoped to this dialog only. */
+#dialog[data-kind="gift-welcome"] #dialogCancel{display:none}
+#dialog[data-kind="gift-welcome"] #dialogConfirm{width:100%}
+#dialog[data-kind="gift-welcome"] .dialog-card{max-height: min(80dvh,460px)}
+#dialog[data-kind="gift-welcome"] h3{font-size:19px;justify-content:center;--notice-icon:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 8h18v4H3zM5 12v9h14v-9M12 8v13M12 8C3 8 5 0 9 4l3 4M12 8c9 0 7-8 3-4z'/%3E%3C/svg%3E")}
+#dialog[data-kind="gift-welcome"] #dialogText{text-align:center;font-size:15px;line-height:1.8;white-space:pre-line}
+#dialog[data-kind="gift-welcome"] #dialogText .notice-emphasis{color:#853a2c;font-weight:750}
+#dialog[data-kind="gift-welcome"] #dialogText .gift-welcome-emphasis{display:block;font-size:clamp(19px,5.5vw,24px);line-height:1.4;margin:2px 0}
+#dialog[data-kind="gift-welcome"] #dialogConfirm{font-size:14px;min-height:44px}
+
+/* V102-AR: scoped refinements for AR, no change to existing layout. */
+#dialog[data-kind="ar-safety"] h3{--notice-icon:var(--ico-warning);font-size:18px}
+#dialog[data-kind="ar-safety"] #dialogText{font-size:15px;white-space:pre-line}
+#dialog[data-kind="gift-achievement"] h3{line-height:1.45}
+.ar-lock-panel p{max-width:100%;overflow-wrap:anywhere}
 /* V101-AR additions only: no changes to header, map layout, sheet size, or GPS styles. */
 .photo-marker .pin-photo.ar-locked{display:grid;place-items:center;background:#853a2c;color:#f4dfb1}
 .photo-marker .pin-photo.ar-locked svg{width:72%;height:72%;display:block}
 .photo-marker .pin-photo img.ar-pin-reveal{animation:ar-photo-fade .8s ease-out both!important}
 #photoBox .ar-photo-reveal{animation:ar-photo-fade .8s ease-out both!important}
 @keyframes ar-photo-fade{from{opacity:0}to{opacity:1}}
-.ar-lock-panel{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;box-sizing:border-box;min-height:164px;height:var(--ar-panel-height,clamp(164px,47vw,270px));padding:12px;color:var(--wine);text-align:center;line-height:1.45;background:#eadbc1}
-.ar-lock-panel svg{width:38px;height:38px;flex:none;color:var(--wine)}
-.ar-lock-panel p{margin:0;font-size:15px;font-weight:600}
-.ar-lock-panel button{background:var(--wine);color:#fff1d8;border:1px solid #853a2c;border-radius:9px;min-height:42px;padding:8px 28px;font-size:15px;letter-spacing:.06em;font-weight:650}
+.ar-lock-panel{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;box-sizing:border-box;min-height:164px;height:var(--ar-panel-height,clamp(164px,47vw,270px));padding:8px 12px;color:var(--wine);text-align:center;line-height:1.45;background:#eadbc1}
+.ar-lock-panel svg{width:30px;height:30px;flex:none;color:var(--wine)}
+.ar-lock-panel p{margin:0;font-size:14px;font-weight:600}
+.ar-lock-panel button{background:var(--wine);color:#fff1d8;border:1px solid #853a2c;border-radius:9px;min-height:44px;padding:8px 28px;font-size:15px;letter-spacing:.06em;font-weight:650}
 #sheet .ar-sealed{opacity:.63;cursor:pointer}
 #sheet.ar-locked-sheet #sheetState{display:none}
 #arOverlay{position:fixed;inset:0;z-index:30000;background:#211a15;display:block}
@@ -831,10 +846,10 @@ function saveArUnlock(site){const next=new Set([...arUnlocked,site.id]);localSto
 function lockSymbol(){const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');svg.setAttribute('viewBox','0 0 32 32');svg.setAttribute('aria-hidden','true');svg.innerHTML='<g fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="14" width="20" height="15" rx="2.5"/><path d="M10 14V9a6 6 0 0 1 12 0v5M16 20v4"/></g>';return svg;}
 function arTipSeen(){try{return arTipSeenInPage||localStorage.getItem(AR_TIP_KEY)==='1'}catch{return arTipSeenInPage}}
 function markArTip(){arTipSeenInPage=true;try{localStorage.setItem(AR_TIP_KEY,'1')}catch{}}
-let giftAchievementSeenInPage=false;
+let giftAchievementSeenInPage=false,arGiftPending=false,arGiftRevealTimer=0,arGiftRevealReady=false;
 const MAX_SCORE=100;
 
-const DEFAULT_GAME_TEXT="# 城西尋影｜遊戲文字資料\n# UTF-8；**重點文字** 可在須知及彈窗顯示酒紅色粗體。\n# {景點數}、{每景分數}、{總分}、{贈品門檻分數} 由程式代入。\n\n[聲明版本]\n5\n\n[須知標題]\n遊戲安全與注意事項\n\n[須知副標題]\n\n\n[須知前言]\n歡迎來到《城西尋影》！在尋找昔日城市記憶的同時，也請留意以下事項。\n\n[須知段落1標題]\n景點定位與導航\n\n[須知段落1內容]\n受歷史建築拆遷及街區變遷影響，部分景點以原址附近作為打卡位置。GPS亦可能因設備、訊號或權限設定而產生誤差或無法使用，請勿過度依賴螢幕指示，隨時留意周遭車流、施工、天候及路面狀況，並自行判斷環境是否安全。\n\n[須知段落2標題]\n探索與安全\n\n[須知段落2內容]\n請於人行道、騎樓等安全且合法的空間停下操作，遵守交通規則，勿於行進間使用手機，或為了打卡進入車道、私人及危險區域。因未遵守交通規則或安全提醒所造成的事故或損失，相關責任依法認定。\n\n[須知段落3標題]\n資料勘誤與意見回饋\n\n[須知段落3內容]\n若發現歷史資料或景點位置有誤，歡迎向我們反映。若您喜歡我們的老照片探索遊戲，請協助填寫問卷，您的回饋對我們十分重要，感謝您的支持！\n\n[須知段落4標題]\n場內尋影任務\n\n[須知段落4內容]\n請在展場內尋找對應的老照片，解開地圖上的所有鎖頭，即符合限量禮物領取資格。\n\n**領取禮物無須前往戶外打卡。** 使用尋影相機時請停下腳步，留意四周環境，並與展品保持適當距離。\n\n[須知段落5標題]\n\n\n[須知段落5內容]\n\n\n[須知段落6標題]\n\n\n[須知段落6內容]\n\n\n[須知結語]\n\n\n[須知滑動提示]\n向下滑動閱讀 ↓\n\n[須知確認按鈕]\n我已閱讀並了解\n\n[遊戲規則標題]\n遊戲規則\n\n[遊戲規則段落1]\n點選地圖照片，閱讀故事，按**「步行導航」**前往景點。\n\n[遊戲規則段落2]\n抵達附近後按「到點打卡」集章。每景 {每景分數} 分，集滿 {景點數} 景共 {總分} 分，每景只計分一次。\n\n[遊戲規則段落3]\n打卡後可觀看影片（如有）或開啟**對照相機**，調整老照片透明度。\n\n[遊戲規則按鈕]\n開始尋影\n\n[景點GPS提示標題]\n景點導航\n\n[景點GPS提示內容]\n因歷史街區變遷及手機定位誤差等因素，建議使用**「步行導航」**協助尋找景點。\n\n◎ **抵達景點附近即可進行打卡。**\n\n[景點GPS確認按鈕]\n我知道了\n\n[景點GPS導航按鈕]\n步行導航\n\n[相機提醒標題]\n實景對照\n\n[相機提醒內容]\n將開啟鏡頭，請務必留意周遭環境。\n\n[相機確認按鈕]\n開啟相機\n\n[相機取消按鈕]\n× 關閉\n\n[相機不再提醒]\n不再提醒\n\n[中華商場安全提醒標題]\n尋影小提醒\n\n[中華商場安全提醒]\n昔日中華商場位於今日中華路中央，請於中華路兩側人行道打卡及進行影像對照，無須進入車道。\n\n[中華商場導航提醒]\n請於中華路兩側人行道打卡，勿進入車道。\n\n[集章簿說明]\n每景 {每景分數} 分，集滿為 {總分} 分。集章紀錄儲存於此瀏覽器，無須登入，不保存 GPS 軌跡。\n\n[載入失敗標題]\n暫時無法載入遊戲\n\n[載入失敗內容]\n請確認網路連線後重新載入。若問題持續，歡迎告知我們。\n\n[載入重試按鈕]\n重新載入\n\n[載入等待提示]\n正在準備照片，請稍候。\n\n\n[數位典藏標題]\n探索更多老照片\n\n[數位典藏內容]\n更多的老照片，都可以在臺北市立圖書館的**數位典藏系統**中找到喔！\n\n[數位典藏按鈕]\n前往數位典藏系統\n\n[數位典藏連結]\nhttps://archive.tpml.edu.tw/\n\n[限量禮物標題]\n限量禮物領取方式\n\n[限量禮物內容]\n請在展場內尋找對應的老照片，使用 Go Find 開啟尋影相機，解開地圖上的所有鎖頭，即符合限量禮物領取資格。\n\n**領取禮物只需完成場內照片解鎖，無須前往戶外打卡。**\n\n展期：2/13–3/3，星期二至星期日（星期一休館）\n領取地點：文獻館－樹心會館\n\n禮物每日限量，送完為止。供應狀態可能因現場兌換情形而有更新時間差，請以現場為準，並可參考下方禮物狀態。\n\n[禮物提醒標題]\n尋影小提醒\n\n[禮物提醒內容]\n歡迎使用《城西尋影》！\n\n提醒您，**今日禮物已送完。** 您仍可繼續探索城西的歷史記憶，並於「遊戲規則」中查看最新贈品供應狀態。\n\n[禮物提醒按鈕]\n繼續探索\n\n[領禮資格標題]\n領禮資格\n\n[領禮資格達標]\n已達領禮物標準\n\n[領禮資格未達標]\n未達領禮物標準\n\n[領禮達標提醒標題]\n恭喜達成尋影任務！\n\n[領禮達標提醒內容]\n您已成功解開地圖上的所有鎖頭，**符合限量禮物領取資格！** 無須再進行戶外打卡。\n\n展期：2/13–3/3，星期二至星期日（星期一休館）\n領取地點：文獻館－樹心會館\n\n禮物每日限量，送完為止。供應狀態可能因現場兌換情形而有更新時間差，請以現場為準，並歡迎至「遊戲規則」查看最新資訊。\n\n[領禮達標提醒按鈕]\n繼續探索\n[場內首次提醒標題]\n尋影小提醒\n\n[場內首次提醒內容]\n請在展場內尋找對應的老照片，解開地圖上的所有鎖頭，即可領取限量禮物喔！\n\n**無須前往戶外打卡。**\n\n[場內照片提示]\n請在場內找到我的照片來解鎖喔！\n\n[場內相機按鈕]\nGo Find\n\n[場內相機安全提示]\n即將開啟 AR 相機，請務必留意四周環境。\n\n請停下腳步後再操作手機，並與展品保持適當距離。\n\n[場內導航封印提示]\n此題需先解鎖，才能開啟導航功能。\n\n[場內打卡封印提示]\n此題需先解鎖，才能到點打卡。\n";
+const DEFAULT_GAME_TEXT="# 城西尋影｜遊戲文字資料\n# UTF-8；**重點文字** 可在須知及彈窗顯示酒紅色粗體。\n# {景點數}、{每景分數}、{總分}、{贈品門檻分數} 由程式代入。\n\n[聲明版本]\n5\n\n[須知標題]\n遊戲安全與注意事項\n\n[須知副標題]\n\n\n[須知前言]\n歡迎來到《城西尋影》！在尋找昔日城市記憶的同時，也請留意以下事項。\n\n[須知段落1標題]\n景點定位與導航\n\n[須知段落1內容]\n受歷史建築拆遷及街區變遷影響，部分景點以原址附近作為打卡位置。GPS亦可能因設備、訊號或權限設定而產生誤差或無法使用，請勿過度依賴螢幕指示，隨時留意周遭車流、施工、天候及路面狀況，並自行判斷環境是否安全。\n\n[須知段落2標題]\n探索與安全\n\n[須知段落2內容]\n請於人行道、騎樓等安全且合法的空間停下操作，遵守交通規則，勿於行進間使用手機，或為了打卡進入車道、私人及危險區域。因未遵守交通規則或安全提醒所造成的事故或損失，相關責任依法認定。\n\n[須知段落3標題]\n資料勘誤與意見回饋\n\n[須知段落3內容]\n若發現歷史資料或景點位置有誤，歡迎向我們反映。若您喜歡我們的老照片探索遊戲，請協助填寫問卷，您的回饋對我們十分重要，感謝您的支持！\n\n[須知段落4標題]\n場內尋影任務\n\n[須知段落4內容]\n請在展場內尋找對應的老照片，點擊 Go Find 開啟尋影相機，解開地圖上的所有鎖頭，即符合限量禮物領取資格。\n\n**領取禮物無須前往戶外打卡。** 使用尋影相機時請停下腳步，留意四周環境，並與展品保持適當距離。\n\n[須知段落5標題]\n\n\n[須知段落5內容]\n\n\n[須知段落6標題]\n\n\n[須知段落6內容]\n\n\n[須知結語]\n\n\n[須知滑動提示]\n向下滑動閱讀 ↓\n\n[須知確認按鈕]\n我已閱讀並了解\n\n[遊戲規則標題]\n遊戲規則\n\n[遊戲規則段落1]\n點選地圖照片，閱讀故事，按**「步行導航」**前往景點。\n\n[遊戲規則段落2]\n抵達附近後按「到點打卡」集章。每景 {每景分數} 分，集滿 {景點數} 景共 {總分} 分，每景只計分一次。\n\n[遊戲規則段落3]\n打卡後可觀看影片（如有）或開啟**對照相機**，調整老照片透明度。\n\n[遊戲規則按鈕]\n開始尋影\n\n[景點GPS提示標題]\n景點導航\n\n[景點GPS提示內容]\n因歷史街區變遷及手機定位誤差等因素，建議使用**「步行導航」**協助尋找景點。\n\n◎ **抵達景點附近即可進行打卡。**\n\n[景點GPS確認按鈕]\n我知道了\n\n[景點GPS導航按鈕]\n步行導航\n\n[相機提醒標題]\n實景對照\n\n[相機提醒內容]\n將開啟鏡頭，請務必留意周遭環境。\n\n[相機確認按鈕]\n開啟相機\n\n[相機取消按鈕]\n× 關閉\n\n[相機不再提醒]\n不再提醒\n\n[中華商場安全提醒標題]\n尋影小提醒\n\n[中華商場安全提醒]\n昔日中華商場位於今日中華路中央，請於中華路兩側人行道打卡及進行影像對照，無須進入車道。\n\n[中華商場導航提醒]\n請於中華路兩側人行道打卡，勿進入車道。\n\n[集章簿說明]\n每景 {每景分數} 分，集滿為 {總分} 分。集章紀錄儲存於此瀏覽器，無須登入，不保存 GPS 軌跡。\n\n[載入失敗標題]\n暫時無法載入遊戲\n\n[載入失敗內容]\n請確認網路連線後重新載入。若問題持續，歡迎告知我們。\n\n[載入重試按鈕]\n重新載入\n\n[載入等待提示]\n正在準備照片，請稍候。\n\n\n[數位典藏標題]\n探索更多老照片\n\n[數位典藏內容]\n更多的老照片，都可以在臺北市立圖書館的**數位典藏系統**中找到喔！\n\n[數位典藏按鈕]\n前往數位典藏系統\n\n[數位典藏連結]\nhttps://archive.tpml.edu.tw/\n\n[限量禮物標題]\n限量禮物領取方式\n\n[限量禮物內容]\n請在展場內尋找對應的老照片，使用 Go Find 開啟尋影相機，解開地圖上的所有鎖頭，即符合限量禮物領取資格。\n\n**領取禮物只需完成場內照片解鎖，無須前往戶外打卡。**\n\n展期：2/13–3/3，星期二至星期日（星期一休館）\n領取地點：文獻館－樹心會館\n\n禮物每日限量，送完為止。供應狀態可能因現場兌換情形而有更新時間差，請以現場為準，並可參考下方禮物狀態。\n\n[禮物提醒標題]\n尋影小提醒\n\n[禮物提醒內容]\n歡迎使用《城西尋影》！\n\n提醒您，**今日禮物已送完。** 您仍可繼續探索城西的歷史記憶，並於「遊戲規則」中查看最新贈品供應狀態。\n\n[禮物提醒按鈕]\n繼續探索\n\n[領禮資格標題]\n領禮資格\n\n[領禮資格達標]\n已達領禮物標準\n\n[領禮資格未達標]\n未達領禮物標準\n\n[領禮達標提醒標題]\n恭喜！所有題目已經解鎖完畢\n\n[領禮達標提醒內容]\n**您可以先至櫃檯領取限量禮物，無須前往戶外打卡。**\n\n歡迎使用 GPS 導航功能，來一趟真正的實地城西之旅！若到點打卡成功，歡迎用集章簿查閱您的尋影進度喔！\n\n禮物每日限量，送完為止，請以現場供應狀態為準。\n\n[領禮達標提醒按鈕]\n繼續探索\n[場內首次提醒標題]\n尋影小提醒\n\n[場內首次提醒內容]\n請在展場內尋找對應的老照片，解開地圖上的所有鎖頭，即可領取限量禮物喔！\n\n**無須前往戶外打卡。**\n\n[場內照片提示]\n請在場內找到我的照片，按 Go Find 掃描解鎖喔！\n\n[場內相機按鈕]\nGo Find\n\n[場內相機安全提示]\n**即將開啟 AR 相機，請務必留意四周環境。**\n\n請停下腳步後再操作手機，並與展品保持適當距離。\n\n[場內導航封印提示]\n此題需先解鎖，才能開啟導航功能。\n\n[場內打卡封印提示]\n此題需先解鎖，才能到點打卡。\n\n[開場領禮須知標題]\n限量禮物領取須知\n\n[開場領禮須知內容]\n請利用**展場內**的老照片進行解鎖答題，解開地圖上的所有鎖頭，即符合領禮資格。\n\n**無須至當地打卡！**\n\n禮物每日限量，送完為止。\n\n[開場領禮須知按鈕]\n我知道了\n";
 function parseGameText(raw){const result={};let key=null,buf=[];function save(){if(key)result[key]=buf.join('\n').trim()}for(const line of raw.replace(/^\uFEFF/,'').split(/\r?\n/)){const m=line.match(/^\[([^\]]+)\]\s*$/);if(m){save();key=m[1];buf=[]}else if(key)buf.push(line)}save();return result}
 const gameText=parseGameText(DEFAULT_GAME_TEXT);
 function richText(el,value){el.replaceChildren();String(value).split(/(\*\*[^*]+\*\*)/g).forEach(part=>{if(part.startsWith('**')&&part.endsWith('**')){const b=document.createElement('strong');b.className='notice-emphasis';b.textContent=part.slice(2,-2);el.append(b)}else el.append(document.createTextNode(part))})}
@@ -1024,12 +1039,13 @@ function renderGiftEligibility(){
  $('giftEligibilityText').textContent=gt(qualified?'領禮資格達標':'領禮資格未達標');
  $('giftEligibilityProgress').textContent=`場內解鎖進度 ${arCompleted()}／${arTasks().length}`;
 }
-function hasSeenGiftAchievement(){if(giftAchievementSeenInPage)return true;try{return localStorage.getItem(GIFT_ACHIEVEMENT_KEY)==='1'}catch{return false}}
+function giftTaskSignature(){return arTasks().map(s=>s.id).sort().join(',')}
+function hasSeenGiftAchievement(){if(giftAchievementSeenInPage)return true;try{return localStorage.getItem(GIFT_ACHIEVEMENT_KEY)===giftTaskSignature()}catch{return false}}
 function showGiftAchievement(){
  if(!isGiftQualified()||hasSeenGiftAchievement())return false;
  promptModal(gt('領禮達標提醒標題'),formatGameText('領禮達標提醒內容'),gt('領禮達標提醒按鈕'),'關閉');
  $('dialog').dataset.kind='gift-achievement';
- giftAchievementSeenInPage=true;try{localStorage.setItem(GIFT_ACHIEVEMENT_KEY,'1')}catch{}
+ giftAchievementSeenInPage=true;arGiftPending=false;try{localStorage.setItem(GIFT_ACHIEVEMENT_KEY,giftTaskSignature())}catch{}
  return true;
 }
 function refreshProgress(){renderGiftEligibility();$('progress').innerHTML=`集章簿　${done.size}／${sites.length}<br><span id="score">${currentScore()} 分</span>`;renderMarkers();renderPassport()}
@@ -1089,10 +1105,14 @@ function marketNavTarget(s){
 }
 function navigationUrl(s){const destination=isMarketSite(s)?marketNavTarget(s):(s.navTarget||`${s.lat},${s.lng}`);return `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(destination)}&travelmode=walking`}
 function statusHtml(s){
- if(done.has(s.id))return `<strong>✓ 已尋回 · 得 ${perSiteLabel()} 分</strong><small>地圖標記已打勾；集章簿已記錄</small>`;
- if(!user)return `<strong>走到景點附近，再按「到點打卡」</strong>`;
+ const progress=`<strong>✓ 已尋回 · 領禮進度 ${arCompleted()}/${arTasks().length}</strong>`;
+ if(done.has(s.id))return progress+`<small>地圖標記已打勾；集章簿已記錄</small>`;
+ const photoUnlocked=Number.isInteger(s.photos?.[0]?.arIndex)&&arUnlocked.has(s.id);
+ if(!user)return photoUnlocked?progress+`<small>照片已解鎖；可自由前往戶外打卡</small>`:`<strong>走到景點附近，再按「到點打卡」</strong>`;
  const d=checkinDistance(user,s),metres=Math.round(d),mins=Math.max(1,Math.ceil(d*1.3/70));
- return `<strong>距離約 ${metres>=1000?(d/1000).toFixed(1)+' 公里':metres+' 公尺'} · 粗估步行 ${mins} 分</strong><small>為直線距離換算，非實際路線；定位誤差約 ${Math.round(user.accuracy)} 公尺</small>`;
+ const distanceCopy=`距離約 ${metres>=1000?(d/1000).toFixed(1)+' 公里':metres+' 公尺'} · 粗估步行 ${mins} 分`;
+ const accuracyCopy=`為直線距離換算，非實際路線；定位誤差約 ${Math.round(user.accuracy)} 公尺`;
+ return photoUnlocked?progress+`<small>${distanceCopy}；${accuracyCopy}</small>`:`<strong>${distanceCopy}</strong><small>${accuracyCopy}</small>`;
 }
 function activePhoto(){return selectedPhoto||sites[selected]?.photos[0]||null}
 function updateStatus(){if(selected===null)return;const s=sites[selected],p=activePhoto();const locked=isLocked(s);$('sheet').classList.toggle('ar-locked-sheet',locked);$('navigation').classList.toggle('ar-sealed',locked);$('checkin').classList.toggle('ar-sealed',locked);
@@ -1146,7 +1166,7 @@ async function showPhoto(p){
  if(!first.image){first=first.full?{image:await preview,full:false}:{image:await original,full:true}}
  if(!current())return;
  const copy=first.image?await readyCopy(first.image):null;if(!current())return;
- installSheetImage(site,p,copy,!!sheetDisplayed&&sheetDisplayed!==p);if(reveal&&copy){copy.classList.add('ar-photo-reveal');copy.addEventListener('animationend',()=>copy.classList.remove('ar-photo-reveal'),{once:true})}box.removeAttribute('aria-busy');
+ installSheetImage(site,p,copy,!!sheetDisplayed&&sheetDisplayed!==p);if(reveal&&copy){copy.classList.add('ar-photo-reveal');copy.addEventListener('animationend',()=>copy.classList.remove('ar-photo-reveal'),{once:true})}box.removeAttribute('aria-busy');if(reveal)scheduleArGiftAfterReveal();
  checkVideo(p).then(()=>{if(current())updateStatus()});
  if(!first.full&&first.image){
   if(reveal&&!window.matchMedia('(prefers-reduced-motion: reduce)').matches)await new Promise(r=>setTimeout(r,850));
@@ -1245,7 +1265,7 @@ $('clearProgress').onclick=()=>promptModal('清除所有遊戲紀錄？','將刪
    sessionStorage.removeItem(SAVE_KEY);
    const remained=[SAVE_KEY,...LEGACY_KEYS,AR_UNLOCK_KEY,GIFT_ACHIEVEMENT_KEY].some(k=>localStorage.getItem(k)!==null);
    if(remained){promptModal('清除未完成','瀏覽器未能移除全部遊戲紀錄，請檢查網站資料存取權限。','知道了','關閉');return}
-   done.clear();arUnlocked.clear();giftAchievementSeenInPage=false;selected=null; renderMarkers();setEpoch();refreshProgress();closeSheet();
+   done.clear();arUnlocked.clear();giftAchievementSeenInPage=false;arGiftPending=false;clearTimeout(arGiftRevealTimer);arGiftRevealTimer=0;selected=null; renderMarkers();setEpoch();refreshProgress();closeSheet();
    promptModal('清除完成','所有景點的集章、分數及場內解鎖紀錄已刪除，地圖標記已恢復未完成狀態。','知道了','關閉');
  }catch(err){promptModal('清除失敗','瀏覽器無法存取本機儲存，請到瀏覽器的網站資料設定手動移除。','知道了','關閉')}
 });
@@ -1448,11 +1468,11 @@ function renderLockedPhoto(site){
  const image=pinPhotos.get(site.id);if(image?.naturalWidth){const width=box.clientWidth||Math.max(200,Math.min(innerWidth,510)-38);const max=innerHeight*(innerHeight<=740?.30:.38);panel.style.setProperty('--ar-panel-height',Math.max(164,Math.min(max,width*image.naturalHeight/image.naturalWidth))+'px')}
  const p=document.createElement('p');p.textContent=gt('場內照片提示');const button=document.createElement('button');button.type='button';button.textContent=gt('場內相機按鈕');button.onclick=()=>confirmAr(site);panel.append(lockSymbol(),p,button);box.replaceChildren(panel);box.removeAttribute('aria-busy');sheetDisplayed=site.photos[0];$('photoLabel').textContent='';applyPhotoInfo(site,site.photos[0]);
 }
-function confirmAr(site){if(!isLocked(site)||sites[selected]!==site)return;promptModal('尋影小提醒',gt('場內相機安全提示'),'開啟相機','取消',()=>{if(sites[selected]===site&&isLocked(site))launchAr(site)});$('dialog').dataset.kind='warning'}
+function confirmAr(site){if(arSession||!isLocked(site)||sites[selected]!==site)return;promptModal('AR 相機安全提醒',gt('場內相機安全提示'),'開啟相機','取消',()=>{if(sites[selected]===site&&isLocked(site))launchAr(site)});$('dialog').dataset.kind='ar-safety'}
 function launchAr(site){
  if(arSession||!isLocked(site))return;if(!window.isSecureContext){arInfo('請使用 HTTPS 網址開啟遊戲，才能使用尋影相機。');return}
  const nonce=globalThis.crypto?.randomUUID?.()||String(Date.now())+'-'+Math.random().toString(36).slice(2),frame=document.createElement('iframe');
- frame.title='尋影相機';frame.allow='camera';frame.src='./ar-camera.html?'+new URLSearchParams({session:nonce,expected:String(site.photos[0].arIndex),count:String(arTasks().length)});
+ frame.title='尋影相機';frame.allow='camera';frame.src='./ar-camera.html?'+new URLSearchParams({v:'102',session:nonce,expected:String(site.photos[0].arIndex),count:String(arTasks().length)});
  const app=document.querySelector('.app');arSession={nonce,frame,site,previousInert:app.hasAttribute('inert'),focus:document.activeElement};app.setAttribute('inert','');$('arOverlay').replaceChildren(frame);$('arOverlay').hidden=false;
 }
 function closeAr(){const session=arSession;if(!session)return;arSession=null;session.frame.remove();$('arOverlay').hidden=true;if(!session.previousInert)document.querySelector('.app').removeAttribute('inert');session.focus?.focus({preventScroll:true})}
@@ -1461,12 +1481,13 @@ window.addEventListener('message',async event=>{
  if(event.data.type==='cx-ar-back'){closeAr();return}
  if(event.data.type!=='cx-ar-answer'||event.data.index!==session.site.photos[0].arIndex||!isLocked(session.site)||sites[selected]!==session.site)return;
  const site=session.site;try{saveArUnlock(site)}catch(err){closeAr();arInfo('本次解鎖尚未保存，請確認瀏覽器允許儲存網站資料後再試一次。');return}
- closeAr();arRevealId=site.id;drawGallery(site);renderMarkers();renderGiftEligibility();await showPhoto(site.photos[0]);
- if(isGiftQualified()&&!hasSeenGiftAchievement()){const delay=window.matchMedia('(prefers-reduced-motion: reduce)').matches?0:850;setTimeout(()=>{if(!document.hidden&&!$('dialog').classList.contains('open')&&!arSession)showGiftAchievement()},delay)}
+ if(isGiftQualified()&&!hasSeenGiftAchievement()){arGiftPending=true;arGiftRevealReady=false;}
+ closeAr();arRevealId=site.id;drawGallery(site);renderMarkers();renderGiftEligibility();
+ try{await showPhoto(site.photos[0])}finally{scheduleArGiftAfterReveal()}
 });
 window.addEventListener('pagehide',closeAr);
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&arSession)closeAr()});
-function syncArProgress(){const before=selected!==null&&isLocked(sites[selected]);loadArProgress();const site=sites[selected];if(site&&$('sheet').classList.contains('open')&&before!==isLocked(site)){drawGallery(site);showPhoto(site.photos[0])}renderMarkers();renderGiftEligibility()}
+function syncArProgress(){const before=selected!==null&&isLocked(sites[selected]);loadArProgress();const site=sites[selected];if(site&&$('sheet').classList.contains('open')){if(before!==isLocked(site)){drawGallery(site);showPhoto(site.photos[0])}else{updateStatus()}}renderMarkers();renderGiftEligibility()}
 // Only optional warming may time out; required map photos must be loaded and installed.
 async function discoverMedia(){
  const started=performance.now();
@@ -1505,6 +1526,22 @@ window.addEventListener('cx-intro-ended',()=>{map.invalidateSize();if(!seenNotic
 // V96: public, read-only gift availability; never blocks intro or changes progress.
 const GIFT_STATUS_URL='https://script.google.com/macros/s/AKfycbyQOLKG3ITCZ3pBlU4t8sfI0Kqo2K0jESn45ClHl6j2Nn28y5bbSm2eOUo3lCppY6mG/exec';
 let giftIntroEnded=false,giftStartupPending=true,giftState=null,giftRequest=null,giftPopupShown=false,giftWaitObserver=null;
+const GIFT_WELCOME_KEY='cx_ar_gift_welcome_seen_v1';
+let giftWelcomeSeenInPage=false;
+function hasSeenGiftWelcome(){try{return giftWelcomeSeenInPage||localStorage.getItem(GIFT_WELCOME_KEY)==='1'}catch{return giftWelcomeSeenInPage}}
+function showGiftWelcome(){
+ if(!giftIntroEnded||!initialNoticeComplete||document.hidden||hasSeenGiftWelcome())return false;
+ if(document.querySelector('#noticeOverlay:not([hidden]),#splashOverlay,#sheet.open,#dialog.open,#helpOverlay.open,#passportOverlay.open,#videoOverlay.open,#cameraOverlay.open,#arOverlay:not([hidden])'))return false;
+ promptModal(gt('開場領禮須知標題'),gt('開場領禮須知內容'),gt('開場領禮須知按鈕'),'關閉',()=>{
+  giftWelcomeSeenInPage=true;try{localStorage.setItem(GIFT_WELCOME_KEY,'1')}catch{}
+  handleGiftNotices();
+ });
+ $('dialog').dataset.kind='gift-welcome';
+ const emphasis=$('dialogText').querySelectorAll('.notice-emphasis');
+ for(const el of emphasis)if(el.textContent.includes('無須至當地打卡'))el.classList.add('gift-welcome-emphasis');
+ $('dialogConfirm').focus({preventScroll:true});
+ return true;
+}
 function renderGiftStatus(value){
  giftState=value;
  const el=$('giftStatusRow');el.dataset.stock=value===true?'soldout':value===false?'available':'unknown';
@@ -1517,7 +1554,20 @@ function maybeShowGiftNotice(){
  promptModal(gt('禮物提醒標題'),gt('禮物提醒內容'),gt('禮物提醒按鈕'),'關閉');
  $('dialog').dataset.kind='gift';
 }
+function scheduleArGiftAfterReveal(){
+ if(!arGiftPending||arGiftRevealTimer||arGiftRevealReady)return;
+ const delay=window.matchMedia('(prefers-reduced-motion: reduce)').matches?0:850;
+ arGiftRevealTimer=setTimeout(()=>{arGiftRevealTimer=0;arGiftRevealReady=true;maybeShowPendingArGift()},delay);
+}
+function maybeShowPendingArGift(){
+ if(!arGiftPending||!arGiftRevealReady||arGiftRevealTimer||!isGiftQualified()||hasSeenGiftAchievement()||document.hidden||arSession)return false;
+ if(document.querySelector('#noticeOverlay:not([hidden]),#splashOverlay,#dialog.open,#helpOverlay.open,#passportOverlay.open,#videoOverlay.open,#cameraOverlay.open,#arOverlay:not([hidden])'))return false;
+ return showGiftAchievement();
+}
 function handleGiftNotices(){
+ // The first-entry gift instructions do not wait for the stock API.
+ if(!hasSeenGiftWelcome()){showGiftWelcome();return;}
+ if(arGiftPending){maybeShowPendingArGift();return;}
  maybeShowGiftNotice();
  if(!giftIntroEnded||!initialNoticeComplete||!siteDataReady||giftStartupPending||document.hidden||!isGiftQualified()||hasSeenGiftAchievement())return;
  if(document.querySelector('#noticeOverlay:not([hidden]),#splashOverlay,#sheet.open,#dialog.open,#helpOverlay.open,#passportOverlay.open,#videoOverlay.open,#cameraOverlay.open,#arOverlay:not([hidden])'))return;
@@ -1586,10 +1636,10 @@ $('menuRules').addEventListener('click',()=>refreshGiftStatus());
 window.addEventListener('cx-intro-ended',()=>{
  giftIntroEnded=true;
  giftWaitObserver=new MutationObserver(handleGiftNotices);
- for(const id of ['noticeOverlay','sheet','dialog','helpOverlay','passportOverlay','videoOverlay','cameraOverlay'])giftWaitObserver.observe($(id),{attributes:true,attributeFilter:['class','hidden']});
+ for(const id of ['noticeOverlay','sheet','dialog','helpOverlay','passportOverlay','videoOverlay','cameraOverlay','arOverlay'])giftWaitObserver.observe($(id),{attributes:true,attributeFilter:['class','hidden']});
  handleGiftNotices();
 });
-window.addEventListener('pageshow',e=>{if(e.persisted){giftStartupPending=true;giftPopupShown=false;renderGiftStatus(null);if(giftIntroEnded){giftWaitObserver?.disconnect();giftWaitObserver=new MutationObserver(handleGiftNotices);for(const id of ['noticeOverlay','sheet','dialog','helpOverlay','passportOverlay','videoOverlay','cameraOverlay'])giftWaitObserver.observe($(id),{attributes:true,attributeFilter:['class','hidden']})}refreshGiftStatus(true)}});
+window.addEventListener('pageshow',e=>{if(e.persisted){giftStartupPending=true;giftPopupShown=false;renderGiftStatus(null);if(giftIntroEnded){giftWaitObserver?.disconnect();giftWaitObserver=new MutationObserver(handleGiftNotices);for(const id of ['noticeOverlay','sheet','dialog','helpOverlay','passportOverlay','videoOverlay','cameraOverlay','arOverlay'])giftWaitObserver.observe($(id),{attributes:true,attributeFilter:['class','hidden']})}refreshGiftStatus(true)}});
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)handleGiftNotices()});
 refreshGiftStatus(true);
 
